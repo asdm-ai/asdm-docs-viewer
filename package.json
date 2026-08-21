@@ -1,0 +1,16 @@
+{
+  "name": "docs-viewer",
+  "version": "1.0.0",
+  "description": "Express-based viewer for asdm-agentlink/docs",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "marked": "^14.1.4",
+    "highlight.js": "^11.10.0",
+    "jsdom": "^25.0.1"
+  }
+}

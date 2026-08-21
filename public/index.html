@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASDM Docs Viewer</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.10.0/build/styles/github.min.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button class="hamburger" id="hamburger" aria-label="切换目录树">☰</button>
+    <div class="brand">📚 asdm-agentlink/docs</div>
+    <div class="search">
+      <input id="search" type="search" placeholder="过滤文件名…" autocomplete="off" />
+    </div>
+    <div class="path" id="crumb"></div>
+  </header>
+  <main class="layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="tree" id="tree">Loading…</div>
+    </aside>
+    <section class="content" id="content">
+      <div class="placeholder">选择左侧文件查看内容</div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

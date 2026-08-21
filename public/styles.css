@@ -1,0 +1,304 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #1f2328;
+  background: #f6f8fa;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: #24292f;
+  color: #fff;
+  height: 52px;
+  position: relative;
+  z-index: 50;
+}
+.topbar .brand { font-weight: 600; flex: 0 0 auto; }
+.topbar .search { flex: 0 0 280px; }
+.topbar .search input {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #0d1117;
+  color: #e6edf3;
+  font-size: 13px;
+}
+.topbar .path { flex: 1; color: #8b949e; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Hamburger (hidden on desktop, shown on mobile) */
+.hamburger {
+  display: none;
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+.hamburger:hover { background: #30363d; }
+
+/* Sidebar backdrop (mobile only) */
+.sidebar-backdrop {
+  display: none;
+}
+
+.layout {
+  display: flex;
+  height: calc(100vh - 52px);
+}
+.sidebar {
+  width: 300px;
+  flex: 0 0 300px;
+  background: #ffffff;
+  border-right: 1px solid #d0d7de;
+  overflow: auto;
+  padding: 8px 0;
+}
+.content {
+  flex: 1;
+  overflow: auto;
+  padding: 32px 40px;
+  background: #ffffff;
+}
+
+/* Tree */
+.tree ul { list-style: none; margin: 0; padding: 0 0 0 12px; }
+.tree > ul { padding-left: 0; }
+.tree li { margin: 0; line-height: 1.5; }
+.tree .row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 13px;
+  user-select: none;
+  white-space: nowrap;
+}
+.tree .row:hover { background: #eaeef2; }
+.tree .row.active { background: #ddf4ff; color: #0969da; }
+
+/* Chevron (SVG arrow, rotates 90deg when expanded; spacer for files) */
+.tree .chevron {
+  width: 12px;
+  flex: 0 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8c959f;
+  visibility: hidden;
+}
+.tree .dir > .row > .chevron { visibility: visible; }
+.tree .dir > .row > .chevron svg {
+  transition: transform 0.15s ease;
+  transform: rotate(0deg); /* collapsed: arrow points right (▶) */
+}
+.tree .dir:not(.collapsed) > .row > .chevron svg {
+  transform: rotate(90deg); /* expanded: arrow points down (▼) */
+}
+
+/* Type icon (SVG, colored by file type) */
+.tree .ficon {
+  width: 16px;
+  flex: 0 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #8c959f;
+}
+.tree .ficon svg { display: block; }
+.tree .ficon .ic-open,
+.tree .ficon .ic-closed { display: none; align-items: center; justify-content: center; }
+/* Folder swap: collapsed shows closed folder, expanded shows open folder */
+.tree .dir.collapsed > .row .ficon.folder .ic-closed { display: inline-flex; }
+.tree .dir:not(.collapsed) > .row .ficon.folder .ic-open { display: inline-flex; }
+.tree .ficon.md { color: #0969da; }
+.tree .ficon.image { color: #1a7f37; }
+.tree .ficon.code { color: #bc4c00; }
+.tree .ficon.default { color: #8c959f; }
+/* Folder color differs by expand state: dim when collapsed, vivid when expanded */
+.tree .dir.collapsed > .row .ficon.folder { color: #8c959f; }
+.tree .dir:not(.collapsed) > .row .ficon.folder { color: #0969da; }
+
+.tree .name { overflow: hidden; text-overflow: ellipsis; }
+.tree .dir > .row .name { font-weight: 500; }
+/* Expanded dir label gets the accent color to stand out */
+.tree .dir:not(.collapsed) > .row .name { color: #0969da; }
+.tree .file .name { color: #424a53; }
+.tree .dir.collapsed > ul { display: none; }
+/* Tree connector lines: each expanded dir's children get a left guide line */
+.tree .dir:not(.collapsed) > ul {
+  border-left: 1px solid #e1e4e8;
+  margin-left: 14px;
+}
+
+/* Markdown content */
+.content h1, .content h2, .content h3, .content h4 { margin: 24px 0 12px; line-height: 1.25; }
+.content h1 { font-size: 28px; border-bottom: 2px solid #d0d7de; padding-bottom: 8px; }
+.content h2 { font-size: 22px; border-bottom: 1px solid #d0d7de; padding-bottom: 6px; }
+.content h3 { font-size: 18px; }
+.content h4 { font-size: 15px; }
+.content p { margin: 12px 0; line-height: 1.7; }
+.content a { color: #0969da; text-decoration: none; }
+.content a:hover { text-decoration: underline; }
+.content code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 85%;
+  background: #eff1f3;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.content pre {
+  background: #f6f8fa;
+  padding: 14px 16px;
+  border-radius: 8px;
+  overflow: auto;
+  border: 1px solid #e1e4e8;
+}
+.content pre code { background: none; padding: 0; font-size: 13px; }
+.content pre.raw { white-space: pre-wrap; word-break: break-all; }
+.content blockquote {
+  border-left: 4px solid #d0d7de;
+  margin: 12px 0;
+  padding: 4px 16px;
+  color: #57606a;
+  background: #f6f8fa;
+}
+.content table {
+  border-collapse: collapse;
+  margin: 12px 0;
+  display: block;
+  overflow: auto;
+}
+.content th, .content td { border: 1px solid #d0d7de; padding: 6px 12px; }
+.content th { background: #f6f8fa; font-weight: 600; }
+.content img { max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.content hr { border: none; border-top: 1px solid #d0d7de; margin: 20px 0; }
+.content ul, .content ol { padding-left: 28px; margin: 12px 0; }
+.content li { line-height: 1.7; }
+
+.placeholder {
+  color: #6e7781;
+  text-align: center;
+  padding: 80px 20px;
+  font-size: 15px;
+}
+.content.loading::before {
+  content: '加载中…';
+  display: block;
+  color: #6e7781;
+  padding: 40px;
+  text-align: center;
+}
+
+/* Responsive: mobile (<= 768px) */
+@media (max-width: 768px) {
+  .hamburger { display: inline-block; }
+  .topbar .search { flex: 1 1 auto; }
+  .topbar .brand { display: none; }
+  .topbar .path { display: none; }
+
+  .layout { position: relative; }
+  .sidebar {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    bottom: 0;
+    width: 80%;
+    max-width: 320px;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 40;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.18);
+  }
+  body.sidebar-open .sidebar { transform: translateX(0); }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    top: 52px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 35;
+  }
+  body.sidebar-open .sidebar-backdrop { display: block; }
+
+  /* Content: comfortable padding, prevent any horizontal overflow */
+  .content {
+    padding: 24px 20px 48px;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Headings */
+  .content h1 { font-size: 23px; margin: 16px 0 12px; line-height: 1.3; }
+  .content h2 { font-size: 19px; margin: 20px 0 10px; line-height: 1.3; }
+  .content h3 { font-size: 17px; margin: 16px 0 8px; line-height: 1.3; }
+  .content h4 { font-size: 15px; margin: 14px 0 6px; }
+
+  /* Paragraphs & lists */
+  .content p { margin: 14px 0; }
+  .content ul, .content ol { padding-left: 22px; margin: 12px 0; }
+  .content li { margin: 4px 0; line-height: 1.7; }
+
+  /* Blockquote */
+  .content blockquote { margin: 14px 0; padding: 6px 14px; }
+
+  /* Inline code: wrap long tokens (e.g. long URLs/identifiers) */
+  .content code {
+    font-size: 13px;
+    padding: 1px 5px;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  .content hr { margin: 24px 0; }
+  .content img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 12px auto;
+    border-radius: 4px;
+  }
+
+  /* Code blocks: wrap long lines so the page never scrolls horizontally */
+  .content pre {
+    padding: 12px 14px;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
+    border-radius: 6px;
+  }
+  .content pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .content pre.raw { white-space: pre-wrap; }
+
+  /* Tables: horizontal scroll within bounds */
+  .content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-collapse: collapse;
+  }
+  .content th, .content td { padding: 6px 8px; font-size: 13px; }
+}
