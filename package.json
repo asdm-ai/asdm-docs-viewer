@@ -1,16 +1,51 @@
 {
-  "name": "docs-viewer",
-  "version": "1.0.0",
-  "description": "Express-based viewer for asdm-agentlink/docs",
-  "private": true,
+  "name": "@leansoftx/asdm-docs-viewer",
+  "version": "0.1.0",
+  "description": "Lightweight self-hosted Markdown documentation viewer with responsive UI, shareable URLs, and persistent tree state",
+  "license": "MIT",
+  "author": "ups216",
+  "homepage": "https://github.com/asdm-ai/asdm-docs-viewer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asdm-ai/asdm-docs-viewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asdm-ai/asdm-docs-viewer/issues"
+  },
+  "keywords": [
+    "docs",
+    "markdown",
+    "viewer",
+    "documentation",
+    "express",
+    "static-site",
+    "file-tree"
+  ],
   "type": "commonjs",
+  "main": "server.js",
+  "bin": {
+    "asdm-docs-viewer": "bin/docs-viewer.js"
+  },
+  "files": [
+    "bin/",
+    "public/",
+    "server.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node bin/docs-viewer.js --open"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "express": "^4.21.2",
-    "marked": "^14.1.4",
     "highlight.js": "^11.10.0",
-    "jsdom": "^25.0.1"
+    "marked": "^14.1.4"
   }
 }
