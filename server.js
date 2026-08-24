@@ -8,13 +8,11 @@ const hljs = require('highlight.js');
 const renderer = new marked.Renderer();
 renderer.image = ({ href, title, text }) => {
   // Rewrite relative image src to /raw?rel=... (resolved at request time)
+  // Preserve the original href (including ./ and ../) — post-processing handles proper joining
   let src = href;
-  try {
-    if (src && !/^https?:\/\//.test(src) && !src.startsWith('/raw')) {
-      const u = new URL(src, 'http://x');
-      src = `/raw?rel=${encodeURIComponent(u.pathname)}`;
-    }
-  } catch { /* fall through with original */ }
+  if (src && !/^https?:\/\//.test(src) && !src.startsWith('/raw')) {
+    src = `/raw?rel=${encodeURIComponent(src)}`;
+  }
   const t = title ? ` title="${title}"` : '';
   return `<img src="${src}" alt="${text}"${t} />`;
 };
@@ -30,6 +28,15 @@ marked.setOptions({
     return hljs.highlightAuto(code).value;
   },
 });
+
+// Strip XML declaration and DOCTYPE from an SVG string so it can be safely
+// inlined into HTML. Keeps the <svg> root and all its content.
+function inlineSvg(content) {
+  return content
+    .replace(/<\?xml[^>]*\?>/g, '')
+    .replace(/<!DOCTYPE[^>]*>/g, '')
+    .trim();
+}
 
 // --- Helpers ---
 function buildTree(dir, base = dir) {
@@ -93,11 +100,30 @@ function createApp(docsRoot) {
       if (ext === 'md' || ext === 'markdown') {
         const html = marked.parse(raw);
         const base = path.dirname(rel).replace(/\\/g, '/');
-        const fixed = html.replace(/<img src="\/raw\?rel=([^"]+)"/g, (m, enc) => {
-          const decoded = decodeURIComponent(enc);
-          const joined = base === '.' ? decoded : `${base}/${decoded}`;
-          return `<img src="/raw?path=${encodeURIComponent(joined)}"`;
-        });
+        // Match the full <img .../> tag produced by renderer.image
+        const fixed = html.replace(
+          /<img src="\/raw\?rel=([^"]+)" alt="([^"]*)"( title="[^"]*")? \/>/g,
+          (m, enc, alt, titlePart) => {
+            const decoded = decodeURIComponent(enc);
+            // Properly join base path and relative href (handles ./ and ../ correctly)
+            const joined = base === '.' ? decoded : path.posix.join(base, decoded);
+            // SVG: inline as <svg> element to fix browser rendering
+            // (SVGs without width/height attributes don't size correctly via <img>)
+            if (/\.svg$/i.test(joined)) {
+              const svgAbs = path.resolve(docsRoot, joined);
+              if (isInsideDocs(svgAbs)) {
+                try {
+                  const svgContent = fs.readFileSync(svgAbs, 'utf8');
+                  const t = titlePart ? ` title=${titlePart.match(/"([^"]*)"/)[1]}` : '';
+                  return `<span class="svg-inline" data-alt="${alt}"${t ? ` data-title="${titlePart.match(/"([^"]*)"/)[1]}"` : ''}>${inlineSvg(svgContent)}</span>`;
+                } catch { /* fall through to <img> */ }
+              }
+            }
+            // Other images: serve via /raw endpoint
+            const tAttr = titlePart || '';
+            return `<img src="/raw?path=${encodeURIComponent(joined)}" alt="${alt}"${tAttr} />`;
+          }
+        );
         res.type('html').send(fixed);
       } else {
         const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

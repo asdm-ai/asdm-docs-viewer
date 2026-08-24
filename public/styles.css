@@ -181,6 +181,21 @@ body {
 .content th, .content td { border: 1px solid #d0d7de; padding: 6px 12px; }
 .content th { background: #f6f8fa; font-weight: 600; }
 .content img { max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.content .svg-inline {
+  display: block;
+  margin: 16px auto;
+  max-width: 100%;
+  text-align: center;
+}
+.content .svg-inline svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  background: #ffffff;
+}
 .content hr { border: none; border-top: 1px solid #d0d7de; margin: 20px 0; }
 .content ul, .content ol { padding-left: 28px; margin: 12px 0; }
 .content li { line-height: 1.7; }
