@@ -9,8 +9,11 @@
 </head>
 <body>
   <header class="topbar">
-    <button class="hamburger" id="hamburger" aria-label="切换目录树">☰</button>
-    <div class="brand">📚 asdm-agentlink/docs</div>
+    <div class="topbar-left">
+      <img class="logo" src="/static/images/logo.svg" alt="ASDM logo" />
+      <button class="hamburger" id="hamburger" aria-label="切换目录树">☰</button>
+      <div class="brand">ASDM Docs Viewer <span class="version" id="version"></span></div>
+    </div>
     <div class="search">
       <input id="search" type="search" placeholder="过滤文件名…" autocomplete="off" />
     </div>
@@ -20,6 +23,7 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <aside class="sidebar" id="sidebar">
       <div class="tree" id="tree">Loading…</div>
+      <div class="resize-handle" id="resize-handle" aria-label="拖拽调整宽度"></div>
     </aside>
     <section class="content" id="content">
       <div class="placeholder">选择左侧文件查看内容</div>

@@ -140,7 +140,16 @@ function createApp(docsRoot) {
     res.sendFile(abs);
   });
 
-  app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+  app.get('/', (req, res) => {
+    // Inject the current package version into <html data-version="...">
+    const indexPath = path.join(__dirname, 'public', 'index.html');
+    fs.readFile(indexPath, 'utf8', (err, html) => {
+      if (err) return res.status(500).send('index not found');
+      const version = require('./package.json').version || '';
+      const withVersion = html.replace(/<html\b([^>]*)>/, `<html$1 data-version="${version}">`);
+      res.type('html').send(withVersion);
+    });
+  });
 
   return app;
 }

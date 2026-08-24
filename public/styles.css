@@ -16,7 +16,36 @@ body {
   position: relative;
   z-index: 50;
 }
-.topbar .brand { font-weight: 600; flex: 0 0 auto; }
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.topbar .logo {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: block;
+}
+.topbar .brand {
+  font-weight: 600;
+  flex: 0 0 auto;
+  font-size: 14px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.topbar .brand .version {
+  font-weight: 400;
+  font-size: 11px;
+  color: #8b949e;
+  padding: 1px 6px;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  background: #0d1117;
+}
 .topbar .search { flex: 0 0 280px; }
 .topbar .search input {
   width: 100%;
@@ -29,13 +58,12 @@ body {
 }
 .topbar .path { flex: 1; color: #8b949e; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Hamburger (hidden on desktop, shown on mobile) */
+/* Hamburger — shown on all breakpoints (desktop toggles collapse, mobile toggles drawer) */
 .hamburger {
-  display: none;
   background: none;
   border: 0;
   color: #fff;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   cursor: pointer;
   padding: 4px 8px;
@@ -53,13 +81,42 @@ body {
   display: flex;
   height: calc(100vh - 52px);
 }
+/* Sidebar width is driven by --sidebar-w (set from JS / localStorage) */
 .sidebar {
-  width: 300px;
-  flex: 0 0 300px;
+  width: var(--sidebar-w, 300px);
+  flex: 0 0 var(--sidebar-w, 300px);
   background: #ffffff;
   border-right: 1px solid #d0d7de;
   overflow: auto;
   padding: 8px 0;
+  position: relative;
+  transition: width 0.15s ease, flex-basis 0.15s ease;
+}
+/* Desktop: hamburger collapses sidebar entirely */
+body.sidebar-collapsed .sidebar {
+  width: 0;
+  flex-basis: 0;
+  border-right: 0;
+  overflow: hidden;
+  padding: 0;
+}
+body.sidebar-collapsed .sidebar .resize-handle { display: none; }
+
+/* Resize handle on the right edge of the sidebar (desktop only) */
+.sidebar .resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  background: transparent;
+  z-index: 5;
+  transition: background 0.15s;
+}
+.sidebar .resize-handle:hover,
+.sidebar .resize-handle.dragging {
+  background: #0969da;
 }
 .content {
   flex: 1;
@@ -216,10 +273,13 @@ body {
 
 /* Responsive: mobile (<= 768px) */
 @media (max-width: 768px) {
-  .hamburger { display: inline-block; }
+  /* On mobile: hamburger uses sidebar-open drawer; hide desktop-only affordances */
   .topbar .search { flex: 1 1 auto; }
-  .topbar .brand { display: none; }
+  .topbar .brand .version { display: none; }
+  .topbar .brand { font-size: 13px; }
   .topbar .path { display: none; }
+  /* Resize handle doesn't apply to a slide-out drawer */
+  .sidebar .resize-handle { display: none !important; }
 
   .layout { position: relative; }
   .sidebar {
@@ -229,12 +289,15 @@ body {
     bottom: 0;
     width: 80%;
     max-width: 320px;
+    flex-basis: auto;
     transform: translateX(-100%);
     transition: transform 0.25s ease;
     z-index: 40;
     box-shadow: 2px 0 12px rgba(0,0,0,0.18);
   }
   body.sidebar-open .sidebar { transform: translateX(0); }
+  /* Desktop "collapsed" class has no effect on mobile drawer */
+  body.sidebar-collapsed .sidebar { width: 80%; max-width: 320px; }
   .sidebar-backdrop {
     display: none;
     position: fixed;
