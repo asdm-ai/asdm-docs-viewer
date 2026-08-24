@@ -9,15 +9,24 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-left">
-      <img class="logo" src="/static/images/logo.svg" alt="ASDM logo" />
-      <button class="hamburger" id="hamburger" aria-label="切换目录树">☰</button>
-      <div class="brand">ASDM Docs Viewer <span class="version" id="version"></span></div>
+    <div class="topbar-row topbar-row-main">
+      <div class="topbar-left">
+        <img class="logo" src="/static/images/logo.svg" alt="ASDM logo" />
+        <button class="hamburger" id="hamburger" aria-label="切换目录树">☰</button>
+        <div class="brand">ASDM Docs Viewer <span class="version" id="version"></span></div>
+      </div>
+      <button class="expand-toggle" id="expand-toggle" aria-label="展开/收起路径与搜索">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
     </div>
-    <div class="search">
-      <input id="search" type="search" placeholder="过滤文件名…" autocomplete="off" />
+    <div class="topbar-row topbar-row-path">
+      <div class="path" id="crumb"></div>
     </div>
-    <div class="path" id="crumb"></div>
+    <div class="topbar-row topbar-row-search">
+      <div class="search">
+        <input id="search" type="search" placeholder="过滤文件名…" autocomplete="off" />
+      </div>
+    </div>
   </header>
   <main class="layout">
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>

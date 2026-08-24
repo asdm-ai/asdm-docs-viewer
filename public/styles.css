@@ -16,6 +16,10 @@ body {
   position: relative;
   z-index: 50;
 }
+/* Desktop: row wrappers are transparent so their children flow into the single topbar row */
+.topbar-row {
+  display: contents;
+}
 .topbar-left {
   display: flex;
   align-items: center;
@@ -58,6 +62,22 @@ body {
 }
 .topbar .path { flex: 1; color: #8b949e; font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Expand-toggle (mobile-only icon — hidden on desktop where rows are always visible) */
+.expand-toggle {
+  display: none;
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  flex: 0 0 auto;
+  align-self: center;
+}
+.expand-toggle:hover { background: #30363d; }
+.expand-toggle svg { transition: transform 0.2s ease; display: block; }
+body.header-expanded .expand-toggle svg { transform: rotate(180deg); }
+
 /* Hamburger — shown on all breakpoints (desktop toggles collapse, mobile toggles drawer) */
 .hamburger {
   background: none;
@@ -79,7 +99,7 @@ body {
 
 .layout {
   display: flex;
-  height: calc(100vh - 52px);
+  height: calc(100vh - var(--topbar-h, 52px));
 }
 /* Sidebar width is driven by --sidebar-w (set from JS / localStorage) */
 .sidebar {
@@ -273,18 +293,58 @@ body.sidebar-collapsed .sidebar .resize-handle { display: none; }
 
 /* Responsive: mobile (<= 768px) */
 @media (max-width: 768px) {
-  /* On mobile: hamburger uses sidebar-open drawer; hide desktop-only affordances */
-  .topbar .search { flex: 1 1 auto; }
+  /* Mobile: 3-row topbar. Row 1 always visible, rows 2 & 3 hidden by default. */
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    height: auto;
+    padding: 8px 12px;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .topbar-row-main {
+    justify-content: space-between;
+    height: 36px;
+  }
+  .topbar-row-path,
+  .topbar-row-search {
+    display: none;
+    padding: 6px 0;
+    border-top: 1px solid #30363d;
+  }
+  body.header-expanded .topbar-row-path,
+  body.header-expanded .topbar-row-search {
+    display: flex;
+  }
+  /* When header is expanded, layout top offset grows; we use auto height so
+     the sidebar/backdrop offsets need to be dynamic via JS (we just push them
+     down by giving .layout a top margin that adjusts). Simpler: keep
+     sidebar/backdrop anchored to the new sticky topbar bottom by using
+     position: fixed + top: var(--topbar-h). For now we use a CSS var set by JS. */
+  .expand-toggle { display: inline-flex; }
+
   .topbar .brand .version { display: none; }
   .topbar .brand { font-size: 13px; }
-  .topbar .path { display: none; }
+  .topbar .search { flex: 1 1 auto; }
+  .topbar .path {
+    flex: 1 1 auto;
+    color: #8b949e;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   /* Resize handle doesn't apply to a slide-out drawer */
   .sidebar .resize-handle { display: none !important; }
 
   .layout { position: relative; }
   .sidebar {
     position: fixed;
-    top: 52px;
+    top: var(--topbar-h, 52px);
     left: 0;
     bottom: 0;
     width: 80%;
@@ -301,7 +361,7 @@ body.sidebar-collapsed .sidebar .resize-handle { display: none; }
   .sidebar-backdrop {
     display: none;
     position: fixed;
-    top: 52px;
+    top: var(--topbar-h, 52px);
     left: 0;
     right: 0;
     bottom: 0;

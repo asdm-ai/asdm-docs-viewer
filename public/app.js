@@ -7,6 +7,8 @@ const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 const sidebar = document.getElementById('sidebar');
 const resizeHandle = document.getElementById('resize-handle');
 const versionEl = document.getElementById('version');
+const expandToggle = document.getElementById('expand-toggle');
+const topbarEl = document.querySelector('.topbar');
 
 let currentPath = null;
 
@@ -117,6 +119,51 @@ window.addEventListener('touchend', endDrag);
 // Display version (injected by server as data-version on <html> or via global)
 const ver = document.documentElement.getAttribute('data-version') || '';
 if (ver && versionEl) versionEl.textContent = 'v' + ver;
+
+// --- Mobile expand-toggle for 3-row header (path + search rows) ---
+const HEADER_EXPANDED_KEY = 'docs-viewer:header-expanded';
+function loadHeaderExpanded() {
+  try { return localStorage.getItem(HEADER_EXPANDED_KEY) === '1'; } catch { return false; }
+}
+function saveHeaderExpanded(v) {
+  try { localStorage.setItem(HEADER_EXPANDED_KEY, v ? '1' : '0'); } catch {}
+}
+function syncTopbarHeight() {
+  // Sync --topbar-h so .layout / .sidebar / .backdrop track the actual topbar height
+  const h = topbarEl ? topbarEl.getBoundingClientRect().height : 52;
+  document.documentElement.style.setProperty('--topbar-h', h + 'px');
+}
+function applyHeaderExpanded(expanded) {
+  document.body.classList.toggle('header-expanded', expanded);
+  // Wait for layout to settle, then sync height
+  requestAnimationFrame(syncTopbarHeight);
+}
+if (expandToggle) {
+  expandToggle.addEventListener('click', () => {
+    const next = !document.body.classList.contains('header-expanded');
+    applyHeaderExpanded(next);
+    saveHeaderExpanded(next);
+  });
+}
+// Apply persisted state on load (mobile only matters; desktop ignores the class via CSS)
+applyHeaderExpanded(isMobile() && loadHeaderExpanded());
+// Keep --topbar-h in sync on resize / orientation change
+window.addEventListener('resize', syncTopbarHeight);
+window.addEventListener('orientationchange', syncTopbarHeight);
+if (topbarEl && typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(syncTopbarHeight).observe(topbarEl);
+}
+// Initial sync
+syncTopbarHeight();
+// When switching to desktop, clear mobile-expanded so the desktop layout shows everything
+window.matchMedia('(max-width: 768px)').addEventListener('change', e => {
+  if (!e.matches) {
+    document.body.classList.remove('header-expanded');
+    document.documentElement.style.removeProperty('--topbar-h');
+  } else {
+    applyHeaderExpanded(loadHeaderExpanded());
+  }
+});
 
 const STORAGE_KEY = 'docs-viewer:expanded';
 const ACTIVE_KEY = 'docs-viewer:active';
