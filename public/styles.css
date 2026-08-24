@@ -327,8 +327,11 @@ body.sidebar-collapsed .sidebar .resize-handle { display: none; }
      position: fixed + top: var(--topbar-h). For now we use a CSS var set by JS. */
   .expand-toggle { display: inline-flex; }
 
-  .topbar .brand .version { display: none; }
-  .topbar .brand { font-size: 13px; }
+  .topbar .brand { font-size: 12px; }
+  .topbar .brand .version {
+    font-size: 10px;
+    padding: 1px 5px;
+  }
   .topbar .search { flex: 1 1 auto; }
   .topbar .path {
     flex: 1 1 auto;
