@@ -130,6 +130,7 @@ body.sidebar-collapsed .sidebar .resize-handle { display: none; }
   bottom: 0;
   width: 6px;
   cursor: col-resize;
+  touch-action: none;
   background: transparent;
   z-index: 5;
   transition: background 0.15s;
@@ -276,6 +277,57 @@ body.sidebar-collapsed .sidebar .resize-handle { display: none; }
 .content hr { border: none; border-top: 1px solid #d0d7de; margin: 20px 0; }
 .content ul, .content ol { padding-left: 28px; margin: 12px 0; }
 .content li { line-height: 1.7; }
+
+/* HTML file view: toolbar + preview/source body */
+.content.html-file {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.html-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #d0d7de;
+  background: #f6f8fa;
+}
+.html-mode-btn {
+  border: 1px solid #d0d7de;
+  background: #ffffff;
+  color: #24292f;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.html-mode-btn:hover { background: #eaeef2; }
+.html-mode-btn.active {
+  background: #0969da;
+  border-color: #0969da;
+  color: #ffffff;
+}
+.html-view-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+.html-view-body.is-preview {
+  overflow: hidden;
+}
+.html-view-body.is-preview iframe.doc-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+}
+.html-view-body.is-source {
+  overflow: auto;
+  padding: 16px 20px;
+}
 
 .placeholder {
   color: #6e7781;

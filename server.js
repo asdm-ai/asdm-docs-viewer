@@ -140,6 +140,19 @@ function createApp(docsRoot) {
     res.sendFile(abs);
   });
 
+  // Serve docs files at a path that preserves their directory context, so HTML
+  // previews can resolve relative CSS/JS/image references against their own
+  // folder. Example: /view/product/presales/demo/page.html
+  app.get('/view/*', (req, res) => {
+    const rel = req.params[0];
+    if (typeof rel !== 'string' || !rel) return res.status(404).send('not found');
+    const abs = path.resolve(docsRoot, rel);
+    if (!isInsideDocs(abs)) return res.status(403).send('forbidden');
+    res.sendFile(abs, (err) => {
+      if (err && !res.headersSent) res.status(404).send('not found');
+    });
+  });
+
   app.get('/', (req, res) => {
     // Inject the current package version into <html data-version="...">
     const indexPath = path.join(__dirname, 'public', 'index.html');

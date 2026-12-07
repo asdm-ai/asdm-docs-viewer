@@ -6,6 +6,7 @@ A lightweight, self-hosted documentation viewer for browsing Markdown-based docs
 
 - **Sidebar file tree** with collapse/expand, persisted per-browser via `localStorage`
 - **Markdown rendering** with GitHub-flavored markdown, syntax-highlighted code blocks, images, tables, blockquotes
+- **HTML preview** — open `.html`/`.htm` files in an inline frame so their relative CSS/JS/images resolve against the file's own directory
 - **URL hash routing** — shareable deep links (`/#/path/to/file.md`) so others land on the exact document
 - **Mobile responsive** — hamburger menu, slide-out sidebar, auto-close on file select, wrapped code blocks (no horizontal page overflow)
 - **SVG file-type icons** (folder / markdown / image / code / generic), no emoji, colored by type

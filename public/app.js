@@ -76,15 +76,19 @@ function startDrag(e) {
   if (isMobile()) return; // no resize on mobile drawer
   // Don't allow resize while collapsed
   if (document.body.classList.contains('sidebar-collapsed')) return;
+  // Only the primary button starts a drag; ignore right/middle clicks.
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
   dragging = true;
   resizeHandle.classList.add('dragging');
   document.body.style.cursor = 'col-resize';
   document.body.style.userSelect = 'none';
+  // Keep receiving pointer events while dragging, even outside the handle.
+  try { resizeHandle.setPointerCapture(e.pointerId); } catch {}
   e.preventDefault();
 }
 function onMove(e) {
   if (!dragging) return;
-  const x = e.touches ? e.touches[0].clientX : e.clientX;
+  const x = e.clientX;
   const rect = sidebar.getBoundingClientRect();
   const newW = x - rect.left;
   const clamped = Math.max(MIN_W, Math.min(MAX_W, newW));
@@ -100,13 +104,12 @@ function endDrag() {
   const w = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w'), 10);
   if (Number.isFinite(w)) saveWidth(w);
 }
-resizeHandle.addEventListener('mousedown', startDrag);
-window.addEventListener('mousemove', onMove);
-window.addEventListener('mouseup', endDrag);
-// Touch support
-resizeHandle.addEventListener('touchstart', startDrag, { passive: false });
-window.addEventListener('touchmove', onMove, { passive: false });
-window.addEventListener('touchend', endDrag);
+resizeHandle.addEventListener('pointerdown', startDrag);
+resizeHandle.addEventListener('pointermove', onMove);
+resizeHandle.addEventListener('pointerup', endDrag);
+resizeHandle.addEventListener('pointercancel', endDrag);
+// Safety net: never leave the handle stuck in drag mode.
+window.addEventListener('blur', endDrag);
 
 // --- Initial state ---
 (function initSidebar() {
@@ -315,6 +318,17 @@ async function loadFile(node) {
   const row = treeEl.querySelector(`.row[data-path="${cssEscape(node.path)}"]`);
   if (row) row.classList.add('active');
   crumbEl.textContent = 'docs / ' + node.path.split(/[\\/]/).join(' / ');
+  // Auto-expand parent dirs (and persist)
+  expandParents(node.path);
+
+  // HTML file: render with a preview/source toggle. Detect from both the
+  // tree's ext and the path, since hash/deep-link loads pass only { path }.
+  if (/^html?$/.test(node.ext || '') || /\.html?$/i.test(node.path || '')) {
+    renderHtmlFile(node);
+    return;
+  }
+
+  contentEl.classList.remove('html-file');
   contentEl.classList.add('loading');
   contentEl.innerHTML = '';
   try {
@@ -326,8 +340,6 @@ async function loadFile(node) {
     }
     const html = await r.text();
     contentEl.innerHTML = html;
-    // Auto-expand parent dirs (and persist)
-    expandParents(node.path);
     // Rewire relative markdown links to load via viewer
     contentEl.querySelectorAll('a[href]').forEach(a => {
       const href = a.getAttribute('href');
@@ -345,6 +357,68 @@ async function loadFile(node) {
     contentEl.innerHTML = `<div class="placeholder">错误：${e}</div>`;
   } finally {
     contentEl.classList.remove('loading');
+  }
+}
+
+// HTML file view: toolbar + preview/source modes.
+let htmlViewMode = 'preview';
+
+function renderHtmlFile(node) {
+  // Each newly opened HTML file starts in preview mode.
+  htmlViewMode = 'preview';
+  contentEl.classList.remove('loading');
+  contentEl.classList.add('html-file');
+  contentEl.innerHTML = '';
+
+  const bar = document.createElement('div');
+  bar.className = 'html-toolbar';
+  const previewBtn = document.createElement('button');
+  previewBtn.type = 'button';
+  previewBtn.textContent = '预览';
+  const sourceBtn = document.createElement('button');
+  sourceBtn.type = 'button';
+  sourceBtn.textContent = '源码';
+  bar.appendChild(previewBtn);
+  bar.appendChild(sourceBtn);
+
+  const body = document.createElement('div');
+  body.className = 'html-view-body';
+  contentEl.appendChild(bar);
+  contentEl.appendChild(body);
+
+  function applyMode() {
+    previewBtn.classList.toggle('active', htmlViewMode === 'preview');
+    sourceBtn.classList.toggle('active', htmlViewMode === 'source');
+    body.classList.toggle('is-preview', htmlViewMode === 'preview');
+    body.classList.toggle('is-source', htmlViewMode === 'source');
+    body.innerHTML = '';
+    if (htmlViewMode === 'preview') {
+      const src = '/view/' + node.path.split(/[\\/]/).map(encodeURIComponent).join('/');
+      const iframe = document.createElement('iframe');
+      iframe.className = 'doc-frame';
+      iframe.title = node.name || node.path;
+      iframe.src = src;
+      body.appendChild(iframe);
+    } else {
+      loadHtmlSource(node, body);
+    }
+  }
+  previewBtn.addEventListener('click', () => { htmlViewMode = 'preview'; applyMode(); });
+  sourceBtn.addEventListener('click', () => { htmlViewMode = 'source'; applyMode(); });
+  applyMode();
+}
+
+async function loadHtmlSource(node, body) {
+  body.innerHTML = `<div class="placeholder">加载源码中…</div>`;
+  try {
+    const r = await fetch('/api/render?path=' + encodeURIComponent(node.path));
+    if (!r.ok) {
+      body.innerHTML = `<div class="placeholder">无法加载：${await r.text()}</div>`;
+      return;
+    }
+    body.innerHTML = await r.text();
+  } catch (e) {
+    body.innerHTML = `<div class="placeholder">错误：${e}</div>`;
   }
 }
 

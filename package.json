@@ -1,6 +1,6 @@
 {
   "name": "@leansoftx/asdm-docs-viewer",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Lightweight self-hosted Markdown documentation viewer with responsive UI, shareable URLs, and persistent tree state",
   "license": "MIT",
   "author": "ups216",
